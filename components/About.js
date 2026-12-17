@@ -26,6 +26,19 @@ export default function About() {
             </dl>
           </Reveal>
         </div>
+
+        <Reveal className="panel story-cert" delay={120}>
+          <span className="caption">HACKATHON PROOF</span>
+          <img
+            src="/certs/adobe-hackathon.svg"
+            alt="Adobe University Hackathon Certificate of Participation for Kushagra Singh Tomar"
+            loading="lazy"
+          />
+          <p className="story-cert-cap">
+            <strong>Adobe University Hackathon</strong> — Certificate of
+            Participation · 9 Aug 2026
+          </p>
+        </Reveal>
       </div>
     </section>
   );

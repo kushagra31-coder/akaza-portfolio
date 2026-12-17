@@ -1554,3 +1554,27 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
 @media (prefers-reduced-motion: reduce) {
   .click-spark { display: none; }
 }
+
+
+/* Adobe cert framed below the Origin Story */
+.story-cert {
+  margin-top: 1.8rem;
+  padding: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+.story-cert .caption {
+  justify-self: start;
+}
+.story-cert img {
+  display: block;
+  width: min(880px, 100%);
+  margin-inline: auto;
+  border: 3px solid var(--paper);
+  border-radius: 4px;
+  box-shadow: 7px 7px 0 var(--blue);
+}
+.story-cert-cap {
+  margin: 0;
+  text-align: center;
+}
