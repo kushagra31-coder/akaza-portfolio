@@ -11,6 +11,7 @@ import Projects from "@/components/Projects";
 import Skills from "@/components/Skills";
 import Achievements from "@/components/Achievements";
 import Certs from "@/components/Certs";
+import Guestbook from "@/components/Guestbook";
 import Contact from "@/components/Contact";
 import Footer from "@/components/Footer";
 
@@ -31,6 +32,7 @@ export default function Home() {
         <Skills />
         <Achievements />
         <Certs />
+        <Guestbook />
         <Contact />
       </main>
       <Footer />

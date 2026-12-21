@@ -1590,3 +1590,77 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
   font-size: 0.85rem;
   color: #d7daee;
 }
+
+/* Doodle-wall guestbook */
+.guestbook {
+  padding: 1.5rem;
+  display: grid;
+  gap: 1rem;
+}
+.guestbook-canvas {
+  width: min(720px, 100%);
+  aspect-ratio: 3 / 2;
+  margin-inline: auto;
+  background: var(--ink);
+  border: 3px solid var(--paper);
+  border-radius: 4px;
+  box-shadow: 7px 7px 0 var(--red);
+  touch-action: none;
+  cursor: crosshair;
+}
+.guestbook-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+}
+.guestbook-swatch {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid #000;
+  box-shadow: 2px 2px 0 #000;
+  cursor: pointer;
+}
+.guestbook-swatch.on {
+  outline: 3px solid var(--paper);
+  outline-offset: 2px;
+}
+.guestbook-name {
+  background: var(--ink);
+  color: var(--paper);
+  border: 2px solid rgba(251, 244, 230, 0.4);
+  border-radius: 4px;
+  padding: 0.55rem 0.8rem;
+  font: inherit;
+}
+.guestbook-status {
+  margin: 0;
+  text-align: center;
+  color: var(--yellow);
+}
+.guestbook-wall {
+  margin-top: 1.8rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1.2rem;
+}
+.guestbook-cell {
+  margin: 0;
+  padding: 0.8rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.guestbook-cell svg {
+  width: 100%;
+  background: var(--ink);
+  border: 2px solid rgba(251, 244, 230, 0.35);
+  border-radius: 4px;
+}
+.guestbook-cell figcaption {
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: #d7daee;
+}
