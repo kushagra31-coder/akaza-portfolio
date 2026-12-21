@@ -358,9 +358,14 @@ export default function Achievements() {
                   <div style={{ marginTop: "1.3rem" }}>
                     <img
                       src={selected.details.image}
-                      alt={`${selected.title} preview`}
+                      alt={selected.details.imageCaption || `${selected.title} preview`}
                       style={{ width: "100%", border: "2px solid var(--paper)", background: "#000" }}
                     />
+                    {selected.details.imageCaption ? (
+                      <p style={{ marginTop: "0.6rem", textAlign: "center", color: "#d7daee", fontSize: "0.9rem" }}>
+                        {selected.details.imageCaption}
+                      </p>
+                    ) : null}
                   </div>
                 ) : null}
 

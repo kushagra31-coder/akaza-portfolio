@@ -1556,25 +1556,37 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
 }
 
 
-/* Adobe cert framed below the Origin Story */
-.story-cert {
-  margin-top: 1.8rem;
-  padding: 1.5rem;
+
+/* Real-statistics strip below Missions (static, no counters) */
+.stats-strip {
+  margin-top: 2.2rem;
+  padding: 1.4rem 1.5rem;
   display: grid;
   gap: 1rem;
 }
-.story-cert .caption {
+.stats-strip .caption {
   justify-self: start;
 }
-.story-cert img {
-  display: block;
-  width: min(880px, 100%);
-  margin-inline: auto;
-  border: 3px solid var(--paper);
-  border-radius: 4px;
-  box-shadow: 7px 7px 0 var(--blue);
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
 }
-.story-cert-cap {
-  margin: 0;
-  text-align: center;
+.stat-cell {
+  border: 2px solid rgba(251, 244, 230, 0.35);
+  border-radius: 4px;
+  padding: 0.9rem 1rem;
+  display: grid;
+  gap: 0.25rem;
+}
+.stat-num {
+  font-family: var(--display);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--yellow);
+  text-shadow: 2px 2px 0 var(--blue);
+}
+.stat-label {
+  font-size: 0.85rem;
+  color: #d7daee;
 }

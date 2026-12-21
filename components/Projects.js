@@ -266,6 +266,28 @@ export default function Projects() {
             </Tilt>
           ))}
         </div>
+
+        <Reveal className="panel stats-strip">
+          <span className="caption">BY THE NUMBERS</span>
+          <div className="stats-grid">
+            <div className="stat-cell">
+              <span className="stat-num">239</span>
+              <span className="stat-label">LeetCode problems solved (88 Easy · 108 Medium · 43 Hard)</span>
+            </div>
+            <div className="stat-cell">
+              <span className="stat-num">AZ-104</span>
+              <span className="stat-label">Microsoft Certified: Azure Administrator Associate</span>
+            </div>
+            <div className="stat-cell">
+              <span className="stat-num">ROUND 3</span>
+              <span className="stat-label">Adobe University Hackathon, team of three</span>
+            </div>
+            <div className="stat-cell">
+              <span className="stat-num">SIH 2026</span>
+              <span className="stat-label">Smart India Hackathon — institute-level selected</span>
+            </div>
+          </div>
+        </Reveal>
       </div>
 
       {mounted && modalContent ? createPortal(modalContent, document.body) : null}
