@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
 
-// Doodle-wall guestbook. Stays hidden until NEXT_PUBLIC_SUPABASE_URL is set
-// in Vercel, so the site never shows a dead section. Doodles are stored as
-// stroke paths (small JSON), submitted as pending, and only appear on the
-// wall after approval in Supabase.
+// Doodle-wall guestbook. Stays hidden until NEXT_PUBLIC_FIREBASE_PROJECT_ID
+// is set in Vercel, so the site never shows a dead section. Doodles are
+// stored as stroke paths (small JSON), submitted as pending, and only
+// appear on the wall after approval in Firebase.
 
 const W = 600;
 const H = 400;
@@ -29,7 +29,7 @@ function drawStroke(ctx, s) {
 }
 
 export default function Guestbook() {
-  const configured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL);
+  const configured = Boolean(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID);
   const canvasRef = useRef(null);
   const drawingRef = useRef(false);
   const currentRef = useRef(null);

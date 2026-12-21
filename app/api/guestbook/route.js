@@ -1,40 +1,66 @@
 // Guestbook API: approved doodles out, pending doodles in.
-// Storage is Supabase (free tier) via its REST API with the anon key;
-// row-level security only allows inserting pending rows and reading
-// approved rows, so the public key cannot approve or delete anything.
+// Storage is Firebase Firestore (Spark free plan) via its REST API, so no
+// SDK dependency is needed. Firestore security rules only allow creating
+// pending documents and reading approved ones, so the public API key
+// cannot approve, edit, or delete anything.
 
-const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+const API_KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
 const ALLOWED_COLORS = new Set(["#ffd426", "#e62429", "#4a78ff", "#fbf4e6"]);
 const hits = new Map();
 
-function headers() {
-  return {
-    apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-    "Content-Type": "application/json",
-  };
+function baseUrl() {
+  return `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 }
 
 export async function GET() {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  if (!PROJECT_ID || !API_KEY) {
     return Response.json({ doodles: [] });
   }
   try {
-    const r = await fetch(
-      `${SUPABASE_URL}/rest/v1/guestbook?select=name,strokes,created_at&approved=eq.true&order=created_at.desc&limit=60`,
-      { headers: headers(), cache: "no-store" }
-    );
+    const r = await fetch(`${baseUrl()}:runQuery?key=${API_KEY}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+      body: JSON.stringify({
+        structuredQuery: {
+          from: [{ collectionId: "guestbook" }],
+          where: {
+            fieldFilter: {
+              field: { fieldPath: "approved" },
+              op: "EQUAL",
+              value: { booleanValue: true },
+            },
+          },
+          limit: 60,
+        },
+      }),
+    });
     if (!r.ok) return Response.json({ doodles: [] });
-    const doodles = await r.json();
-    return Response.json({ doodles: Array.isArray(doodles) ? doodles : [] });
+    const rows = await r.json();
+    const doodles = (Array.isArray(rows) ? rows : [])
+      .filter((row) => row.document)
+      .map((row) => {
+        const f = row.document.fields || {};
+        let strokes = [];
+        try {
+          strokes = JSON.parse(f.strokes?.stringValue || "[]");
+        } catch {}
+        return {
+          name: f.name?.stringValue || "",
+          strokes,
+          created_at: f.createdAt?.timestampValue || "",
+        };
+      })
+      .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
+    return Response.json({ doodles });
   } catch {
     return Response.json({ doodles: [] });
   }
 }
 
 export async function POST(req) {
-  if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  if (!PROJECT_ID || !API_KEY) {
     return Response.json({ error: "Guestbook not configured" }, { status: 503 });
   }
 
@@ -81,10 +107,17 @@ export async function POST(req) {
   }
 
   try {
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/guestbook`, {
+    const r = await fetch(`${baseUrl()}/guestbook?key=${API_KEY}`, {
       method: "POST",
-      headers: { ...headers(), Prefer: "return=minimal" },
-      body: JSON.stringify({ name, strokes, approved: false }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fields: {
+          name: { stringValue: name },
+          strokes: { stringValue: JSON.stringify(strokes) },
+          approved: { booleanValue: false },
+          createdAt: { timestampValue: new Date().toISOString() },
+        },
+      }),
     });
     if (!r.ok) {
       return Response.json({ error: "Could not save" }, { status: 502 });
