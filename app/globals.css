@@ -1865,3 +1865,48 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
   -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%);
   mask-image: radial-gradient(circle, #000 30%, transparent 70%);
 }
+
+/* Clean ghost: no shape, no hitbox; hover = brighten */
+.ghost-side { display: grid; place-items: center; }
+.ghost-side video {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 42%, transparent 92%);
+  mask-image: radial-gradient(ellipse 62% 62% at 50% 50%, #000 42%, transparent 92%);
+  transition: filter 0.5s ease;
+}
+.ghost-side:hover video { filter: brightness(1.55) contrast(1.05); }
+.ghost-blob, .ghost-hitbox, .ghost-shapes { display: none; }
+.ghost-caption { bottom: 6%; }
+/* Doodle Wall: comic panel shape, halftone corners, sticker tape */
+.guestbook {
+  position: relative;
+  border: 3px solid #fbf4e6;
+  border-radius: 4px 28px 4px 28px;
+  box-shadow: 10px 12px 0 #2456c8;
+  background:
+    radial-gradient(circle at 0 0, rgba(230,36,41,0.35) 0 2px, transparent 3px) 0 0/14px 14px,
+    radial-gradient(circle at 100% 100%, rgba(255,212,38,0.30) 0 2px, transparent 3px) 0 0/14px 14px,
+    #0d1026;
+}
+.guestbook::before {
+  content: "DRAW HERE";
+  position: absolute;
+  top: -14px;
+  left: 26px;
+  transform: rotate(-3deg);
+  background: #ffd426;
+  color: #10142e;
+  font-family: "Arial Black", Arial, sans-serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  padding: 5px 14px;
+  border: 2px solid #10142e;
+  box-shadow: 3px 3px 0 #e62429;
+  z-index: 2;
+}
+.guestbook-cell { transform: rotate(-1.2deg); }
+.guestbook-cell:nth-child(even) { transform: rotate(1.4deg); }
+.guestbook-empty { background: rgba(251,244,230,0.04); }
