@@ -9,8 +9,6 @@ export default function About() {
       <div className="wrap">
         <SectionHead kicker="CHAPTER ONE" title="ORIGIN STORY" />
 
-        <PortraitCard />
-
         <div className="about-grid">
           <Reveal from="left" className="panel about-text">
             {profile.about.map((p, i) => (
@@ -30,6 +28,7 @@ export default function About() {
           </Reveal>
         </div>
 
+        <PortraitCard />
       </div>
     </section>
   );
