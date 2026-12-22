@@ -126,16 +126,23 @@ const SHAPES = [
     return lines;
   }],
   ["Moon", "M34 32A16 16 0 1116 10a12.5 12.5 0 0018 22z", (cx, cy, s) => {
-    const pts = [];
-    for (let i = 0; i <= 40; i++) {
-      const a = -Math.PI * 0.42 + (i / 40) * Math.PI * 1.84;
-      pts.push([cx + Math.cos(a) * s, cy + Math.sin(a) * s]);
-    }
-    for (let i = 40; i >= 0; i--) {
-      const a = -Math.PI * 0.42 + (i / 40) * Math.PI * 1.84;
-      pts.push([cx + s * 0.52 + Math.cos(a) * s * 0.78, cy + Math.sin(a) * s * 0.9]);
-    }
-    return [pts];
+    const bez = (p0, p1, p2, n) => {
+      const pts = [];
+      for (let i = 0; i <= n; i++) {
+        const t = i / n;
+        pts.push([
+          (1 - t) * (1 - t) * p0[0] + 2 * (1 - t) * t * p1[0] + t * t * p2[0],
+          (1 - t) * (1 - t) * p0[1] + 2 * (1 - t) * t * p1[1] + t * t * p2[1],
+        ]);
+      }
+      return pts;
+    };
+    const top = [cx + s * 0.42, cy - s * 0.92];
+    const bottom = [cx + s * 0.42, cy + s * 0.92];
+    return [[
+      ...bez(top, [cx - s * 1.25, cy], bottom, 28),
+      ...bez(bottom, [cx - s * 0.28, cy], top, 28),
+    ]];
   }],
   ["Cloud", "M13 37a7 7 0 01-1-14a11 11 0 0121-4a8 8 0 011 18z", (cx, cy, s) => {
     const arc = (x, y, r, a0, a1) => {
@@ -357,6 +364,7 @@ export default function Guestbook() {
             onPointerMove={move}
             onPointerUp={end}
             onPointerCancel={end}
+            onPointerLeave={() => { hoverRef.current = null; setTick((t) => t + 1); }}
             aria-label="Draw your doodle here"
           />
           <div className="guestbook-shapes" role="group" aria-label="Stamp shapes">
