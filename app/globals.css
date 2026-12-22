@@ -1931,3 +1931,8 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
   transform: none;
   padding: 0;
 }
+
+.guestbook-shapes { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0 4px; }
+.shape-btn { opacity: 0.75; }
+.shape-btn.on { opacity: 1; background: #ffd426; color: #10142e; box-shadow: 3px 3px 0 #e62429; }
+.shape-hint { font-size: 13px; color: #ffd426; letter-spacing: 1px; }

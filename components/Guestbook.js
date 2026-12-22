@@ -29,6 +29,65 @@ function drawStroke(ctx, s) {
   ctx.stroke();
 }
 
+
+// Pinterest comic doodle stamps: click a shape, click the board to stamp it.
+const SHAPES = [
+  ["POW burst", (cx, cy, s) => {
+    const pts = [];
+    for (let i = 0; i <= 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const r = i % 2 ? s * 0.55 : s;
+      pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.8]);
+    }
+    return [pts];
+  }],
+  ["Lightning", (cx, cy, s) => [[
+    [cx + s * 0.25, cy - s], [cx - s * 0.45, cy + s * 0.15],
+    [cx - s * 0.02, cy + s * 0.15], [cx - s * 0.25, cy + s],
+    [cx + s * 0.5, cy - s * 0.2], [cx + s * 0.05, cy - s * 0.2],
+    [cx + s * 0.25, cy - s],
+  ]]],
+  ["Spider web", (cx, cy, s) => {
+    const lines = [];
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      lines.push([[cx, cy], [cx + Math.cos(a) * s, cy + Math.sin(a) * s]]);
+    }
+    for (const f of [0.38, 0.68, 0.98]) {
+      const ring = [];
+      for (let k = 0; k <= 8; k++) {
+        const a = (k / 8) * Math.PI * 2 + 0.39;
+        ring.push([cx + Math.cos(a) * s * f, cy + Math.sin(a) * s * f]);
+      }
+      lines.push(ring);
+    }
+    return lines;
+  }],
+  ["Speech bubble", (cx, cy, s) => {
+    const pts = [];
+    for (let i = 0; i <= 28; i++) {
+      const a = (i / 28) * Math.PI * 2;
+      pts.push([cx + Math.cos(a) * s, cy - s * 0.15 + Math.sin(a) * s * 0.62]);
+    }
+    return [pts, [[cx - s * 0.3, cy + s * 0.42], [cx - s * 0.55, cy + s], [cx + s * 0.05, cy + s * 0.5]]];
+  }],
+  ["Sparkle", (cx, cy, s) => [[
+    [cx, cy - s], [cx + s * 0.22, cy - s * 0.22], [cx + s, cy],
+    [cx + s * 0.22, cy + s * 0.22], [cx, cy + s], [cx - s * 0.22, cy + s * 0.22],
+    [cx - s, cy], [cx - s * 0.22, cy - s * 0.22], [cx, cy - s],
+  ]]],
+  ["Heart", (cx, cy, s) => {
+    const pts = [];
+    for (let i = 0; i <= 36; i++) {
+      const t = (i / 36) * Math.PI * 2;
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      pts.push([cx + (x / 16) * s, cy - (y / 16) * s]);
+    }
+    return [pts];
+  }],
+];
+
 export default function Guestbook() {
   const configured = Boolean(process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID);
   const canvasRef = useRef(null);
@@ -73,6 +132,19 @@ export default function Guestbook() {
 
   const start = (e) => {
     e.preventDefault();
+    if (stamp !== null) {
+      const [cx, cy] = pos(e);
+      const lines = SHAPES[stamp][1](cx, cy, 46).map((pts) => ({
+        color,
+        width: 5,
+        points: pts.map(([x, y]) => [
+          Math.max(0, Math.min(W, Math.round(x))),
+          Math.max(0, Math.min(H, Math.round(y))),
+        ]),
+      }));
+      setStrokes((s) => [...s, ...lines]);
+      return;
+    }
     try {
       canvasRef.current.setPointerCapture(e.pointerId);
     } catch {}
@@ -154,6 +226,15 @@ export default function Guestbook() {
             onPointerCancel={end}
             aria-label="Draw your doodle here"
           />
+          <div className="guestbook-shapes" role="group" aria-label="Stamp shapes">
+            {SHAPES.map(([label], i) => (
+              <button key={label} type="button" className={`btn sm shape-btn ${stamp === i ? "on" : ""}`}
+                onClick={() => setStamp(stamp === i ? null : i)} aria-pressed={stamp === i}>
+                {label}
+              </button>
+            ))}
+            {stamp !== null ? <span className="shape-hint">Click the board to stamp</span> : null}
+          </div>
           <div className="guestbook-tools">
             {COLORS.map(([label, value]) => (
               <button
