@@ -1952,3 +1952,6 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
 .shape-icon:hover { transform: translateY(-2px) rotate(-2deg); }
 .shape-icon.on { background: #ffd426; color: #10142e; border-color: #10142e; box-shadow: 3px 3px 0 #e62429; }
 .gradient-swatch { background: conic-gradient(#ff7ac6, #ffd426, #5ee8b5, #6fd3ff, #a78bfa, #ff7ac6) !important; }
+
+.stamp-size { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; letter-spacing: 1px; color: #ffd426; }
+.stamp-size input[type="range"] { width: 130px; accent-color: #ffd426; cursor: pointer; }

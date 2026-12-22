@@ -58,22 +58,6 @@ const SHAPES = [
     [cx + s * 0.5, cy - s * 0.2], [cx + s * 0.05, cy - s * 0.2],
     [cx + s * 0.25, cy - s],
   ]]],
-  ["Spider web", "M24 24L24 4M24 24L40 10M24 24h20M24 24l14 14M24 24v20M24 24L10 38M24 24H4M24 24L8 10M14 14a14 14 0 1020 20M10 10a20 20 0 1028 28", (cx, cy, s) => {
-    const lines = [];
-    for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * Math.PI * 2;
-      lines.push([[cx, cy], [cx + Math.cos(a) * s, cy + Math.sin(a) * s]]);
-    }
-    for (const f of [0.38, 0.68, 0.98]) {
-      const ring = [];
-      for (let k = 0; k <= 8; k++) {
-        const a = (k / 8) * Math.PI * 2 + 0.39;
-        ring.push([cx + Math.cos(a) * s * f, cy + Math.sin(a) * s * f]);
-      }
-      lines.push(ring);
-    }
-    return lines;
-  }],
   ["Flower", "M24 24m-5 0a5 5 0 1010 0a5 5 0 10-10 0M24 8a6 8 0 016 8a6 8 0 01-12 0a6 8 0 016-8M40 24a8 6 0 01-8 6a8 6 0 010-12a8 6 0 018 6M24 40a6 8 0 01-6-8a6 8 0 0112 0a6 8 0 01-6 8M8 24a8 6 0 018-6a8 6 0 010 12a8 6 0 01-8-6", (cx, cy, s) => {
     const lines = [];
     for (let k = 0; k < 6; k++) {
@@ -107,36 +91,6 @@ const SHAPES = [
       [[cx, cy - s * 0.7], [cx, cy + s * 0.8]],
       [[cx, cy - s * 0.7], [cx - s * 0.4, cy - s]], [[cx, cy - s * 0.7], [cx + s * 0.4, cy - s]]];
   }],
-  ["Moon", "M36 30A17 17 0 1118 8a13 13 0 0018 22z", (cx, cy, s) => {
-    const pts = [];
-    for (let i = 0; i <= 36; i++) {
-      const a = Math.PI * 0.35 + (i / 36) * Math.PI * 1.55;
-      pts.push([cx + Math.cos(a) * s, cy + Math.sin(a) * s]);
-    }
-    for (let i = 36; i >= 0; i--) {
-      const a = Math.PI * 0.35 + (i / 36) * Math.PI * 1.55;
-      pts.push([cx + s * 0.45 + Math.cos(a) * s * 0.82, cy + Math.sin(a) * s * 0.92]);
-    }
-    return [pts];
-  }],
-  ["Cloud", "M14 36a8 8 0 01-1-16a12 12 0 0122-3a9 9 0 011 19z", (cx, cy, s) => {
-    const pts = [];
-    for (let i = 0; i <= 40; i++) {
-      const a = (i / 40) * Math.PI * 2;
-      const r = s * (0.72 + 0.22 * Math.sin(a * 3 + 1));
-      pts.push([cx + Math.cos(a) * r * 1.25, cy + Math.sin(a) * r * 0.72]);
-    }
-    return [pts];
-  }],
-  ["Spiral", "M24 24a4 4 0 014 4a8 8 0 01-8 8a13 13 0 01-13-13a18 18 0 0118-18", (cx, cy, s) => {
-    const pts = [];
-    for (let i = 0; i <= 90; i++) {
-      const t = (i / 90) * Math.PI * 5;
-      const r = (i / 90) * s;
-      pts.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r]);
-    }
-    return [pts];
-  }],
   ["Bow", "M24 24L8 14a6 6 0 000 20zM24 24l16-10a6 6 0 010 20zM24 24m-4 0a4 4 0 108 0a4 4 0 10-8 0", (cx, cy, s) => {
     const loop = (dir) => {
       const pts = [];
@@ -165,6 +119,8 @@ export default function Guestbook() {
   const [strokes, setStrokes] = useState([]);
   const [color, setColor] = useState("#ffd426");
   const [stamp, setStamp] = useState(null);
+  const [stampSize, setStampSize] = useState(46);
+  const hoverRef = useRef(null);
   const [name, setName] = useState("");
   const [status, setStatus] = useState("");
   const [wall, setWall] = useState([]);
@@ -188,6 +144,18 @@ export default function Guestbook() {
     ctx.lineJoin = "round";
     for (const s of strokes) drawStroke(ctx, s);
     if (currentRef.current) drawStroke(ctx, currentRef.current);
+    if (stamp !== null && hoverRef.current) {
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = "rgba(251,244,230,0.85)";
+      ctx.lineWidth = 2;
+      for (const pts of SHAPES[stamp][2](hoverRef.current[0], hoverRef.current[1], stampSize)) {
+        ctx.beginPath();
+        pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
   });
 
   if (!configured) return null;
@@ -204,7 +172,7 @@ export default function Guestbook() {
     e.preventDefault();
     if (stamp !== null) {
       const [cx, cy] = pos(e);
-      const lines = SHAPES[stamp][2](cx, cy, 46).map((pts, li) => ({
+      const lines = SHAPES[stamp][2](cx, cy, stampSize).map((pts, li) => ({
         color: color === "gradient" ? hueColor(cx + li * 40, cy) : color,
         width: 5,
         points: pts.map(([x, y]) => [
@@ -224,6 +192,11 @@ export default function Guestbook() {
   };
 
   const move = (e) => {
+    if (stamp !== null) {
+      hoverRef.current = pos(e);
+      setTick((t) => t + 1);
+      return;
+    }
     if (!drawingRef.current || !currentRef.current) return;
     const p = pos(e);
     const pts = currentRef.current.points;
@@ -318,7 +291,13 @@ export default function Guestbook() {
                 <svg viewBox="0 0 48 48" aria-hidden="true"><path d={icon} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" /></svg>
               </button>
             ))}
-            {stamp !== null ? <span className="shape-hint">Click the board to stamp</span> : null}
+            {stamp !== null ? (
+              <label className="stamp-size">
+                Size
+                <input type="range" min="22" max="95" value={stampSize}
+                  onChange={(e) => setStampSize(Number(e.target.value))} aria-label="Stamp size" />
+              </label>
+            ) : null}
           </div>
           <div className="guestbook-tools">
             {COLORS.map(([label, value]) => (
