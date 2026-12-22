@@ -1,5 +1,6 @@
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
+import PortraitCard from "./PortraitCard";
 import { profile } from "@/lib/data";
 
 export default function About() {
@@ -7,6 +8,8 @@ export default function About() {
     <section id="about" className="sec">
       <div className="wrap">
         <SectionHead kicker="CHAPTER ONE" title="ORIGIN STORY" />
+
+        <PortraitCard />
 
         <div className="about-grid">
           <Reveal from="left" className="panel about-text">
