@@ -82,7 +82,11 @@ export default function Guestbook() {
 
   const move = (e) => {
     if (!drawingRef.current || !currentRef.current) return;
-    currentRef.current.points.push(pos(e));
+    const p = pos(e);
+    const pts = currentRef.current.points;
+    const last = pts[pts.length - 1];
+    if (last && Math.hypot(p[0] - last[0], p[1] - last[1]) < 3) return;
+    pts.push(p);
     setTick((t) => t + 1);
   };
 
@@ -107,9 +111,19 @@ export default function Guestbook() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: name.trim().slice(0, 40), strokes }),
       });
-      if (!r.ok) throw new Error("failed");
-      setStrokes([]);
-      setStatus("Sent! It joins the wall after Akaza approves it.");
+      if (r.status === 429) {
+        setStatus("Slow down — max 5 doodles an hour from one visitor.");
+      } else if (!r.ok) {
+        const d = await r.json().catch(() => ({}));
+        setStatus(
+          d.error === "Doodle too big"
+            ? "That doodle is too dense — clear a bit and pin again."
+            : "Could not send — try again in a bit."
+        );
+      } else {
+        setStrokes([]);
+        setStatus("Sent! It joins the wall after Akaza approves it.");
+      }
     } catch {
       setStatus("Could not send — try again in a bit.");
     }
