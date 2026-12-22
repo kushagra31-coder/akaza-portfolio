@@ -95,6 +95,7 @@ export default function Guestbook() {
   const currentRef = useRef(null);
   const [strokes, setStrokes] = useState([]);
   const [color, setColor] = useState("#ffd426");
+  const [stamp, setStamp] = useState(null);
   const [name, setName] = useState("");
   const [status, setStatus] = useState("");
   const [wall, setWall] = useState([]);
