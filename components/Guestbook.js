@@ -13,16 +13,27 @@ import PortraitCard from "./PortraitCard";
 const W = 600;
 const H = 400;
 const COLORS = [
-  ["Yellow", "#ffd426"],
-  ["Red", "#e62429"],
-  ["Blue", "#4a78ff"],
-  ["Paper", "#fbf4e6"],
+  ["Yellow", "#ffd426"], ["Red", "#e62429"], ["Blue", "#4a78ff"],
+  ["Paper", "#fbf4e6"], ["Pink", "#ff7ac6"], ["Mint", "#5ee8b5"],
+  ["Purple", "#a78bfa"], ["Peach", "#ffb37a"], ["Sky", "#6fd3ff"],
+  ["Lime", "#c6f16d"],
 ];
+const hueColor = (x, y) => `hsl(${(x + y) % 360} 90% 68%)`;
 
 function drawStroke(ctx, s) {
   if (!s || !s.points || !s.points.length) return;
-  ctx.strokeStyle = s.color;
   ctx.lineWidth = s.width;
+  if (s.gradient && s.points.length > 1) {
+    for (let i = 1; i < s.points.length; i++) {
+      ctx.strokeStyle = hueColor(s.points[i][0], s.points[i][1]);
+      ctx.beginPath();
+      ctx.moveTo(s.points[i - 1][0], s.points[i - 1][1]);
+      ctx.lineTo(s.points[i][0], s.points[i][1]);
+      ctx.stroke();
+    }
+    return;
+  }
+  ctx.strokeStyle = s.color;
   ctx.beginPath();
   s.points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
   if (s.points.length === 1) ctx.lineTo(s.points[0][0] + 0.1, s.points[0][1] + 0.1);
@@ -30,9 +41,9 @@ function drawStroke(ctx, s) {
 }
 
 
-// Pinterest comic doodle stamps: click a shape, click the board to stamp it.
+// Aesthetic stamp shapes: click icon, click board. Free mode = draw.
 const SHAPES = [
-  ["POW burst", (cx, cy, s) => {
+  ["POW burst", "M24 4l4 9 9-5-5 9 10 2-9 5 7 8-11-1 2 11-8-7-6 9-2-11-11 3 6-9-10-4 10-4-6-9 10 4z", (cx, cy, s) => {
     const pts = [];
     for (let i = 0; i <= 24; i++) {
       const a = (i / 24) * Math.PI * 2;
@@ -41,13 +52,13 @@ const SHAPES = [
     }
     return [pts];
   }],
-  ["Lightning", (cx, cy, s) => [[
+  ["Lightning", "M27 3L12 27h9l-4 18L34 19h-10z", (cx, cy, s) => [[
     [cx + s * 0.25, cy - s], [cx - s * 0.45, cy + s * 0.15],
     [cx - s * 0.02, cy + s * 0.15], [cx - s * 0.25, cy + s],
     [cx + s * 0.5, cy - s * 0.2], [cx + s * 0.05, cy - s * 0.2],
     [cx + s * 0.25, cy - s],
   ]]],
-  ["Spider web", (cx, cy, s) => {
+  ["Spider web", "M24 24L24 4M24 24L40 10M24 24h20M24 24l14 14M24 24v20M24 24L10 38M24 24H4M24 24L8 10M14 14a14 14 0 1020 20M10 10a20 20 0 1028 28", (cx, cy, s) => {
     const lines = [];
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2;
@@ -63,28 +74,86 @@ const SHAPES = [
     }
     return lines;
   }],
-  ["Speech bubble", (cx, cy, s) => {
-    const pts = [];
-    for (let i = 0; i <= 28; i++) {
-      const a = (i / 28) * Math.PI * 2;
-      pts.push([cx + Math.cos(a) * s, cy - s * 0.15 + Math.sin(a) * s * 0.62]);
+  ["Flower", "M24 24m-5 0a5 5 0 1010 0a5 5 0 10-10 0M24 8a6 8 0 016 8a6 8 0 01-12 0a6 8 0 016-8M40 24a8 6 0 01-8 6a8 6 0 010-12a8 6 0 018 6M24 40a6 8 0 01-6-8a6 8 0 0112 0a6 8 0 01-6 8M8 24a8 6 0 018-6a8 6 0 010 12a8 6 0 01-8-6", (cx, cy, s) => {
+    const lines = [];
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2;
+      const px = cx + Math.cos(a) * s * 0.55, py = cy + Math.sin(a) * s * 0.55;
+      const petal = [];
+      for (let i = 0; i <= 20; i++) {
+        const t = (i / 20) * Math.PI * 2;
+        petal.push([px + Math.cos(t) * s * 0.42, py + Math.sin(t) * s * 0.42]);
+      }
+      lines.push(petal);
     }
-    return [pts, [[cx - s * 0.3, cy + s * 0.42], [cx - s * 0.55, cy + s], [cx + s * 0.05, cy + s * 0.5]]];
+    const c = [];
+    for (let i = 0; i <= 20; i++) {
+      const t = (i / 20) * Math.PI * 2;
+      c.push([cx + Math.cos(t) * s * 0.22, cy + Math.sin(t) * s * 0.22]);
+    }
+    lines.push(c);
+    return lines;
   }],
-  ["Sparkle", (cx, cy, s) => [[
-    [cx, cy - s], [cx + s * 0.22, cy - s * 0.22], [cx + s, cy],
-    [cx + s * 0.22, cy + s * 0.22], [cx, cy + s], [cx - s * 0.22, cy + s * 0.22],
-    [cx - s, cy], [cx - s * 0.22, cy - s * 0.22], [cx, cy - s],
-  ]]],
-  ["Heart", (cx, cy, s) => {
+  ["Butterfly", "M24 14v20M24 20C14 8 4 12 7 20c2 6 10 6 17 2M24 20c10-12 20-8 17 0c-2 6-10 6-17 2M24 28c-8 2-14 10-8 13c5 2 8-6 8-13M24 28c8 2 14 10 8 13c-5 2-8-6-8-13", (cx, cy, s) => {
+    const wing = (dir, up) => {
+      const pts = [];
+      for (let i = 0; i <= 24; i++) {
+        const t = (i / 24) * Math.PI * 2;
+        pts.push([cx + dir * (s * 0.5 + Math.cos(t) * s * 0.48), cy + (up ? -s * 0.35 : s * 0.4) + Math.sin(t) * s * (up ? 0.42 : 0.34)]);
+      }
+      return pts;
+    };
+    return [wing(-1, true), wing(1, true), wing(-1, false), wing(1, false),
+      [[cx, cy - s * 0.7], [cx, cy + s * 0.8]],
+      [[cx, cy - s * 0.7], [cx - s * 0.4, cy - s]], [[cx, cy - s * 0.7], [cx + s * 0.4, cy - s]]];
+  }],
+  ["Moon", "M36 30A17 17 0 1118 8a13 13 0 0018 22z", (cx, cy, s) => {
     const pts = [];
     for (let i = 0; i <= 36; i++) {
-      const t = (i / 36) * Math.PI * 2;
-      const x = 16 * Math.pow(Math.sin(t), 3);
-      const y = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-      pts.push([cx + (x / 16) * s, cy - (y / 16) * s]);
+      const a = Math.PI * 0.35 + (i / 36) * Math.PI * 1.55;
+      pts.push([cx + Math.cos(a) * s, cy + Math.sin(a) * s]);
+    }
+    for (let i = 36; i >= 0; i--) {
+      const a = Math.PI * 0.35 + (i / 36) * Math.PI * 1.55;
+      pts.push([cx + s * 0.45 + Math.cos(a) * s * 0.82, cy + Math.sin(a) * s * 0.92]);
     }
     return [pts];
+  }],
+  ["Cloud", "M14 36a8 8 0 01-1-16a12 12 0 0122-3a9 9 0 011 19z", (cx, cy, s) => {
+    const pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const a = (i / 40) * Math.PI * 2;
+      const r = s * (0.72 + 0.22 * Math.sin(a * 3 + 1));
+      pts.push([cx + Math.cos(a) * r * 1.25, cy + Math.sin(a) * r * 0.72]);
+    }
+    return [pts];
+  }],
+  ["Spiral", "M24 24a4 4 0 014 4a8 8 0 01-8 8a13 13 0 01-13-13a18 18 0 0118-18", (cx, cy, s) => {
+    const pts = [];
+    for (let i = 0; i <= 90; i++) {
+      const t = (i / 90) * Math.PI * 5;
+      const r = (i / 90) * s;
+      pts.push([cx + Math.cos(t) * r, cy + Math.sin(t) * r]);
+    }
+    return [pts];
+  }],
+  ["Bow", "M24 24L8 14a6 6 0 000 20zM24 24l16-10a6 6 0 010 20zM24 24m-4 0a4 4 0 108 0a4 4 0 10-8 0", (cx, cy, s) => {
+    const loop = (dir) => {
+      const pts = [];
+      for (let i = 0; i <= 24; i++) {
+        const t = (i / 24) * Math.PI * 2;
+        pts.push([cx + dir * (s * 0.52 + Math.cos(t) * s * 0.48), cy + Math.sin(t) * s * 0.45]);
+      }
+      return pts;
+    };
+    const knot = [];
+    for (let i = 0; i <= 16; i++) {
+      const t = (i / 16) * Math.PI * 2;
+      knot.push([cx + Math.cos(t) * s * 0.2, cy + Math.sin(t) * s * 0.24]);
+    }
+    return [loop(-1), loop(1), knot,
+      [[cx - s * 0.15, cy + s * 0.2], [cx - s * 0.45, cy + s]],
+      [[cx + s * 0.15, cy + s * 0.2], [cx + s * 0.45, cy + s]]];
   }],
 ];
 
@@ -135,8 +204,8 @@ export default function Guestbook() {
     e.preventDefault();
     if (stamp !== null) {
       const [cx, cy] = pos(e);
-      const lines = SHAPES[stamp][1](cx, cy, 46).map((pts) => ({
-        color,
+      const lines = SHAPES[stamp][2](cx, cy, 46).map((pts, li) => ({
+        color: color === "gradient" ? hueColor(cx + li * 40, cy) : color,
         width: 5,
         points: pts.map(([x, y]) => [
           Math.max(0, Math.min(W, Math.round(x))),
@@ -150,7 +219,7 @@ export default function Guestbook() {
       canvasRef.current.setPointerCapture(e.pointerId);
     } catch {}
     drawingRef.current = true;
-    currentRef.current = { color, width: 5, points: [pos(e)] };
+    currentRef.current = { color: color === "gradient" ? "#ffd426" : color, gradient: color === "gradient", width: 5, points: [pos(e)] };
     setTick((t) => t + 1);
   };
 
@@ -183,7 +252,18 @@ export default function Guestbook() {
       const r = await fetch("/api/guestbook", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: name.trim().slice(0, 40), strokes }),
+        body: JSON.stringify({
+          name: name.trim().slice(0, 40),
+          strokes: strokes.flatMap((s) =>
+            s.gradient && s.points.length > 1
+              ? s.points.slice(1).map((p, i) => ({
+                  color: hueColor(p[0], p[1]),
+                  width: s.width,
+                  points: [s.points[i], p],
+                }))
+              : [{ color: s.color, width: s.width, points: s.points }]
+          ),
+        }),
       });
       if (r.status === 429) {
         setStatus("Slow down — max 5 doodles an hour from one visitor.");
@@ -228,10 +308,14 @@ export default function Guestbook() {
             aria-label="Draw your doodle here"
           />
           <div className="guestbook-shapes" role="group" aria-label="Stamp shapes">
-            {SHAPES.map(([label], i) => (
-              <button key={label} type="button" className={`btn sm shape-btn ${stamp === i ? "on" : ""}`}
-                onClick={() => setStamp(stamp === i ? null : i)} aria-pressed={stamp === i}>
-                {label}
+            <button type="button" className={`shape-icon ${stamp === null ? "on" : ""}`}
+              onClick={() => setStamp(null)} aria-pressed={stamp === null} title="Free draw" aria-label="Free draw">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 40c8-2 20-16 26-28l6 6C28 30 16 40 8 40zM32 8l8 8" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" /></svg>
+            </button>
+            {SHAPES.map(([label, icon], i) => (
+              <button key={label} type="button" className={`shape-icon ${stamp === i ? "on" : ""}`}
+                onClick={() => setStamp(stamp === i ? null : i)} aria-pressed={stamp === i} title={label} aria-label={`Stamp ${label}`}>
+                <svg viewBox="0 0 48 48" aria-hidden="true"><path d={icon} fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" /></svg>
               </button>
             ))}
             {stamp !== null ? <span className="shape-hint">Click the board to stamp</span> : null}
@@ -247,6 +331,8 @@ export default function Guestbook() {
                 aria-label={`Draw in ${label}`}
               />
             ))}
+            <button type="button" className={`guestbook-swatch gradient-swatch ${color === "gradient" ? "on" : ""}`}
+              onClick={() => setColor("gradient")} aria-label="Draw in rainbow gradient" title="Rainbow gradient" />
             <button type="button" className="btn sm" onClick={() => setStrokes((s) => s.slice(0, -1))}>
               Undo
             </button>

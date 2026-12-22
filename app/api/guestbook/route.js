@@ -6,7 +6,7 @@
 
 const PROJECT_ID = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
 const API_KEY = process.env.NEXT_PUBLIC_FIREBASE_API_KEY;
-const ALLOWED_COLORS = new Set(["#ffd426", "#e62429", "#4a78ff", "#fbf4e6"]);
+const COLOR_OK = /^#[0-9a-f]{6}$/i; const HSL_OK = /^hsl\(\d{1,3} 90% 68%\)$/;
 const hits = new Map();
 
 function baseUrl() {
@@ -85,12 +85,12 @@ export async function POST(req) {
 
   const name = String(body.name || "").replace(/[<>]/g, "").trim().slice(0, 40);
   const strokes = body.strokes;
-  if (!Array.isArray(strokes) || strokes.length < 1 || strokes.length > 200) {
+  if (!Array.isArray(strokes) || strokes.length < 1 || strokes.length > 900) {
     return Response.json({ error: "Bad doodle" }, { status: 400 });
   }
   let totalPoints = 0;
   for (const s of strokes) {
-    if (!ALLOWED_COLORS.has(s.color) || !Array.isArray(s.points)) {
+    if (!(COLOR_OK.test(s.color || "") || HSL_OK.test(s.color || "")) || !Array.isArray(s.points)) {
       return Response.json({ error: "Bad doodle" }, { status: 400 });
     }
     if (typeof s.width !== "number" || !Number.isFinite(s.width) || s.width < 1 || s.width > 20) {

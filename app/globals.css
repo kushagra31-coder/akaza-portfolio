@@ -1941,3 +1941,14 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
 .guestbook { background: #0d1026; }
 .guestbook::before { content: none; background: none; }
 .guestbook-canvas { background: #070918; background-image: none; }
+
+.shape-icon {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  border-radius: 14px; border: 2px solid rgba(251,244,230,0.35);
+  background: rgba(251,244,230,0.05); color: #fbf4e6; cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.shape-icon svg { width: 30px; height: 30px; }
+.shape-icon:hover { transform: translateY(-2px) rotate(-2deg); }
+.shape-icon.on { background: #ffd426; color: #10142e; border-color: #10142e; box-shadow: 3px 3px 0 #e62429; }
+.gradient-swatch { background: conic-gradient(#ff7ac6, #ffd426, #5ee8b5, #6fd3ff, #a78bfa, #ff7ac6) !important; }
