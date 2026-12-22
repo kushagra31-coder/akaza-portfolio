@@ -1936,3 +1936,8 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
 .shape-btn { opacity: 0.75; }
 .shape-btn.on { opacity: 1; background: #ffd426; color: #10142e; box-shadow: 3px 3px 0 #e62429; }
 .shape-hint { font-size: 13px; color: #ffd426; letter-spacing: 1px; }
+
+/* No dots behind doodle board */
+.guestbook { background: #0d1026; }
+.guestbook::before { content: none; background: none; }
+.guestbook-canvas { background: #070918; background-image: none; }
