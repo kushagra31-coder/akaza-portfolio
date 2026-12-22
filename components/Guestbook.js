@@ -109,6 +109,85 @@ const SHAPES = [
       [[cx - s * 0.15, cy + s * 0.2], [cx - s * 0.45, cy + s]],
       [[cx + s * 0.15, cy + s * 0.2], [cx + s * 0.45, cy + s]]];
   }],
+  ["Spider web", "M24 24L24 6M24 24l13-13M24 24h18M24 24l13 13M24 24v18M24 24L11 37M24 24H6M24 24L11 11M15 15a13 13 0 1018 18", (cx, cy, s) => {
+    const lines = [];
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      lines.push([[cx, cy], [cx + Math.cos(a) * s, cy + Math.sin(a) * s]]);
+    }
+    for (const f of [0.45, 0.8]) {
+      const ring = [];
+      for (let k = 0; k <= 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        ring.push([cx + Math.cos(a) * s * f, cy + Math.sin(a) * s * f]);
+      }
+      lines.push(ring);
+    }
+    return lines;
+  }],
+  ["Moon", "M34 32A16 16 0 1116 10a12.5 12.5 0 0018 22z", (cx, cy, s) => {
+    const pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const a = -Math.PI * 0.42 + (i / 40) * Math.PI * 1.84;
+      pts.push([cx + Math.cos(a) * s, cy + Math.sin(a) * s]);
+    }
+    for (let i = 40; i >= 0; i--) {
+      const a = -Math.PI * 0.42 + (i / 40) * Math.PI * 1.84;
+      pts.push([cx + s * 0.52 + Math.cos(a) * s * 0.78, cy + Math.sin(a) * s * 0.9]);
+    }
+    return [pts];
+  }],
+  ["Cloud", "M13 37a7 7 0 01-1-14a11 11 0 0121-4a8 8 0 011 18z", (cx, cy, s) => {
+    const arc = (x, y, r, a0, a1) => {
+      const p = [];
+      for (let i = 0; i <= 16; i++) {
+        const a = a0 + (i / 16) * (a1 - a0);
+        p.push([x + Math.cos(a) * r, y + Math.sin(a) * r]);
+      }
+      return p;
+    };
+    return [[
+      ...arc(cx - s * 0.62, cy + s * 0.28, s * 0.38, Math.PI * 0.5, Math.PI * 1.45),
+      ...arc(cx - s * 0.18, cy - s * 0.12, s * 0.52, Math.PI * 1.05, Math.PI * 1.95),
+      ...arc(cx + s * 0.48, cy + s * 0.05, s * 0.44, Math.PI * 1.35, Math.PI * 2.45),
+      [cx + s * 0.75, cy + s * 0.62], [cx - s * 0.62, cy + s * 0.62],
+    ]];
+  }],
+  ["Mushroom", "M6 26a18 14 0 0136 0zM17 26l2 14a5 4 0 0010 0l2-14M16 17h.01M28 13h.01M34 20h.01", (cx, cy, s) => {
+    const cap = [];
+    for (let i = 0; i <= 28; i++) {
+      const a = Math.PI + (i / 28) * Math.PI;
+      cap.push([cx + Math.cos(a) * s, cy + s * 0.1 + Math.sin(a) * s * 0.78]);
+    }
+    cap.push([cx - s, cy + s * 0.1]);
+    const stem = [[cx - s * 0.34, cy + s * 0.1], [cx - s * 0.26, cy + s * 0.85],
+      [cx + s * 0.26, cy + s * 0.85], [cx + s * 0.34, cy + s * 0.1]];
+    const dot = (x, y, r) => {
+      const p = [];
+      for (let i = 0; i <= 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        p.push([x + Math.cos(a) * r, y + Math.sin(a) * r]);
+      }
+      return p;
+    };
+    return [cap, stem, dot(cx - s * 0.45, cy - s * 0.3, s * 0.14),
+      dot(cx + s * 0.15, cy - s * 0.48, s * 0.17), dot(cx + s * 0.58, cy - s * 0.18, s * 0.12)];
+  }],
+  ["Cat", "M12 18L9 7l11 6a16 14 0 018 0l11-6-3 11a15 13 0 11-24 0zM18 27h.01M30 27h.01M21 33c1 1.4 5 1.4 6 0", (cx, cy, s) => {
+    const face = [];
+    for (let i = 0; i <= 36; i++) {
+      const a = (i / 36) * Math.PI * 2;
+      face.push([cx + Math.cos(a) * s * 0.85, cy + s * 0.12 + Math.sin(a) * s * 0.72]);
+    }
+    return [face,
+      [[cx - s * 0.72, cy - s * 0.42], [cx - s * 0.85, cy - s], [cx - s * 0.25, cy - s * 0.62]],
+      [[cx + s * 0.72, cy - s * 0.42], [cx + s * 0.85, cy - s], [cx + s * 0.25, cy - s * 0.62]],
+      [[cx - s * 0.38, cy + s * 0.05], [cx - s * 0.3, cy + s * 0.05]],
+      [[cx + s * 0.3, cy + s * 0.05], [cx + s * 0.38, cy + s * 0.05]],
+      [[cx - s * 0.14, cy + s * 0.38], [cx, cy + s * 0.48], [cx + s * 0.14, cy + s * 0.38]],
+      [[cx - s * 0.95, cy + s * 0.3], [cx - s * 0.55, cy + s * 0.36]],
+      [[cx + s * 0.55, cy + s * 0.36], [cx + s * 0.95, cy + s * 0.3]]];
+  }],
 ];
 
 export default function Guestbook() {
