@@ -256,6 +256,13 @@ export default function Projects() {
                     </div>
                   ) : null}
 
+                  {p.stat ? (
+                    <div className="proj-stat">
+                      <span className="proj-stat-value">{p.stat.value}</span>
+                      <span className="proj-stat-label">{p.stat.label}</span>
+                    </div>
+                  ) : null}
+
                   <div className="proj-meta">
                     <span>ROLE: {p.role}</span>
                     <span>{p.period}</span>

@@ -1632,3 +1632,27 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
   font-size: 0.8rem;
   color: #d7daee;
 }
+
+/* Per-project headline stat on mission cards */
+.proj-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0.9rem 0 0.2rem;
+  padding-top: 0.8rem;
+  border-top: 2px dashed rgba(251, 244, 230, 0.25);
+}
+.proj-stat-value {
+  font-family: var(--font-display, inherit);
+  font-size: 1.55rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #ffd426;
+  text-shadow: 2px 2px 0 #2456c8;
+  white-space: nowrap;
+}
+.proj-stat-label {
+  font-size: 0.85rem;
+  line-height: 1.35;
+  opacity: 0.85;
+}
