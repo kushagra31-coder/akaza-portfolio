@@ -1714,3 +1714,18 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
     transition: none;
   }
 }
+
+/* Comic halftone treatment over the portrait (dots, not raw photo) */
+.portrait-card img {
+  filter: contrast(1.18) saturate(1.25) brightness(1.02);
+}
+.portrait-dots {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(16, 20, 46, 0.6) 1.3px, transparent 1.8px);
+  background-size: 6px 6px;
+  mix-blend-mode: multiply;
+  opacity: 0.4;
+  pointer-events: none;
+  transform: translateZ(35px);
+}

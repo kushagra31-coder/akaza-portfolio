@@ -39,6 +39,7 @@ export default function PortraitCard() {
         onPointerLeave={onLeave}
       >
         <img src={profile.portrait} alt={`${profile.name} portrait`} />
+        <span className="portrait-dots" aria-hidden="true" />
         <span className="portrait-glare" aria-hidden="true" />
         <span className="portrait-name" aria-hidden="true">
           AKAZA
