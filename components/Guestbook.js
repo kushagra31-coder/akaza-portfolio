@@ -19,7 +19,7 @@ const COLORS = [
 ];
 
 function drawStroke(ctx, s) {
-  if (!s.points.length) return;
+  if (!s || !s.points || !s.points.length) return;
   ctx.strokeStyle = s.color;
   ctx.lineWidth = s.width;
   ctx.beginPath();
@@ -89,8 +89,9 @@ export default function Guestbook() {
   const end = () => {
     if (!drawingRef.current) return;
     drawingRef.current = false;
-    if (currentRef.current) setStrokes((s) => [...s, currentRef.current]);
+    const finished = currentRef.current;
     currentRef.current = null;
+    if (finished) setStrokes((s) => [...s, finished]);
   };
 
   const submit = async () => {
