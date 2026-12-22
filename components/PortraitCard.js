@@ -14,12 +14,11 @@ export default function PortraitCard() {
   const onMove = (e) => {
     const el = ref.current;
     if (!el) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const r = el.getBoundingClientRect();
     const px = (e.clientX - r.left) / r.width;
     const py = (e.clientY - r.top) / r.height;
-    el.style.setProperty("--ry", `${(px - 0.5) * 18}deg`);
-    el.style.setProperty("--rx", `${(0.5 - py) * 18}deg`);
+    el.style.setProperty("--ry", `${(px - 0.5) * 26}deg`);
+    el.style.setProperty("--rx", `${(0.5 - py) * 26}deg`);
     el.style.setProperty("--gx", `${px * 100}%`);
     el.style.setProperty("--gy", `${py * 100}%`);
   };
