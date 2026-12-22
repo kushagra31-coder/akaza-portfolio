@@ -2,6 +2,7 @@
 
 import { useRef } from "react";
 import { profile } from "@/lib/data";
+import { portraitVideo } from "@/lib/portraitVideo";
 
 // Interactive 3D tilt portrait card. Hidden until profile.portrait is set
 // in lib/data.js. Tilts toward the pointer with a moving glare and
@@ -38,8 +39,7 @@ export default function PortraitCard() {
         onPointerMove={onMove}
         onPointerLeave={onLeave}
       >
-        <img src={profile.portrait} alt={`${profile.name} portrait`} />
-        <span className="portrait-dots" aria-hidden="true" />
+        <video src={portraitVideo} poster={profile.portrait} autoPlay muted loop playsInline aria-label={`${profile.name} rotating portrait`} />
         <span className="portrait-glare" aria-hidden="true" />
         <span className="portrait-name" aria-hidden="true">
           AKAZA

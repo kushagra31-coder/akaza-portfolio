@@ -1729,3 +1729,12 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
   pointer-events: none;
   transform: translateZ(35px);
 }
+
+.portrait-card video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #000;
+}
