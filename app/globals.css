@@ -1920,3 +1920,14 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
   top: -14px;
   left: 26px;
 }
+
+/* Remove DRAW HERE overlay entirely; restore panel halftone */
+.guestbook::before {
+  content: "";
+  background: radial-gradient(rgba(255,255,255,0.055) 1px, transparent 1.2px);
+  background-size: 9px 9px;
+  border: none;
+  box-shadow: none;
+  transform: none;
+  padding: 0;
+}
