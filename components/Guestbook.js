@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
+import PortraitCard from "./PortraitCard";
 
 // Doodle-wall guestbook. Stays hidden until NEXT_PUBLIC_FIREBASE_PROJECT_ID
 // is set in Vercel, so the site never shows a dead section. Doodles are
@@ -65,8 +66,8 @@ export default function Guestbook() {
   const pos = (e) => {
     const r = canvasRef.current.getBoundingClientRect();
     return [
-      Math.round(((e.clientX - r.left) / r.width) * W),
-      Math.round(((e.clientY - r.top) / r.height) * H),
+      Math.max(0, Math.min(W, Math.round(((e.clientX - r.left) / r.width) * W))),
+      Math.max(0, Math.min(H, Math.round(((e.clientY - r.top) / r.height) * H))),
     ];
   };
 
@@ -118,7 +119,9 @@ export default function Guestbook() {
         setStatus(
           d.error === "Doodle too big"
             ? "That doodle is too dense — clear a bit and pin again."
-            : "Could not send — try again in a bit."
+            : d.error === "Bad doodle"
+              ? "That doodle went outside the board — clear and redraw inside."
+              : "Could not send — try again in a bit."
         );
       } else {
         setStrokes([]);
@@ -138,6 +141,7 @@ export default function Guestbook() {
           title="DOODLE WALL"
           sub="Draw something. Approved doodles join the wall."
         />
+        <div className="guestbook-row">
         <Reveal className="panel guestbook">
           <canvas
             ref={canvasRef}
@@ -180,6 +184,8 @@ export default function Guestbook() {
           </div>
           {status ? <p className="guestbook-status">{status}</p> : null}
         </Reveal>
+        <PortraitCard />
+        </div>
 
         {wall.length ? (
           <div className="guestbook-wall">

@@ -1,6 +1,5 @@
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
-import PortraitCard from "./PortraitCard";
 import { profile } from "@/lib/data";
 
 export default function About() {
@@ -28,7 +27,6 @@ export default function About() {
           </Reveal>
         </div>
 
-        <PortraitCard />
       </div>
     </section>
   );
