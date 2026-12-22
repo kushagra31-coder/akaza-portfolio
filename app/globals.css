@@ -1910,3 +1910,13 @@ button.cert:hover .cert-thumb img { transform: scale(1.06); }
 .guestbook-cell { transform: rotate(-1.2deg); }
 .guestbook-cell:nth-child(even) { transform: rotate(1.4deg); }
 .guestbook-empty { background: rgba(251,244,230,0.04); }
+
+.guestbook::before {
+  width: auto;
+  height: auto;
+  right: auto;
+  bottom: auto;
+  inset: auto;
+  top: -14px;
+  left: 26px;
+}
