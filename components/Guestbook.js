@@ -187,8 +187,14 @@ export default function Guestbook() {
         <PortraitCard />
         </div>
 
-        {wall.length ? (
-          <div className="guestbook-wall">
+        <div className="guestbook-wall" aria-label="Approved doodles wall">
+            {!wall.length ? (
+              <>
+                <figure className="panel guestbook-cell guestbook-empty"><span>Your doodle could hang here</span></figure>
+                <figure className="panel guestbook-cell guestbook-empty"><span>Draw, pin, get approved</span></figure>
+                <figure className="panel guestbook-cell guestbook-empty"><span>Doodles stay up for 3 hours</span></figure>
+              </>
+            ) : null}
             {wall.map((d, i) => (
               <figure key={i} className="panel guestbook-cell">
                 <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`Doodle by ${d.name || "a visitor"}`}>
@@ -207,8 +213,7 @@ export default function Guestbook() {
                 <figcaption>{d.name || "anonymous"}</figcaption>
               </figure>
             ))}
-          </div>
-        ) : null}
+        </div>
       </div>
     </section>
   );

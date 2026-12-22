@@ -52,6 +52,7 @@ export async function GET() {
           created_at: f.createdAt?.timestampValue || "",
         };
       })
+      .filter((d) => Date.now() - Date.parse(d.created_at || 0) < 3 * 60 * 60 * 1000)
       .sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
     return Response.json({ doodles });
   } catch {
@@ -71,9 +72,13 @@ export async function POST(req) {
     return Response.json({ error: "Too many doodles, slow down" }, { status: 429 });
   }
 
+  const raw = await req.text().catch(() => "");
+  if (raw.length > 150000) {
+    return Response.json({ error: "Doodle too big" }, { status: 413 });
+  }
   let body;
   try {
-    body = await req.json();
+    body = JSON.parse(raw);
   } catch {
     return Response.json({ error: "Bad request" }, { status: 400 });
   }
@@ -88,7 +93,7 @@ export async function POST(req) {
     if (!ALLOWED_COLORS.has(s.color) || !Array.isArray(s.points)) {
       return Response.json({ error: "Bad doodle" }, { status: 400 });
     }
-    if (typeof s.width !== "number" || s.width < 1 || s.width > 20) {
+    if (typeof s.width !== "number" || !Number.isFinite(s.width) || s.width < 1 || s.width > 20) {
       return Response.json({ error: "Bad doodle" }, { status: 400 });
     }
     totalPoints += s.points.length;
@@ -100,7 +105,7 @@ export async function POST(req) {
         return Response.json({ error: "Bad doodle" }, { status: 400 });
       }
       const [x, y] = p;
-      if (typeof x !== "number" || typeof y !== "number" || x < 0 || x > 600 || y < 0 || y > 400) {
+      if (!Number.isFinite(x) || !Number.isFinite(y) || x < 0 || x > 600 || y < 0 || y > 400) {
         return Response.json({ error: "Bad doodle" }, { status: 400 });
       }
     }
